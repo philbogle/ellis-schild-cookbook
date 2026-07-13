@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ellis-Schild Family Cookbook</title>
+    <style>
+        /* Homey / Classic Cookbook Theme */
+        :root {
+            --bg-color: #fdfbf7; /* Warm cream */
+            --bg-sidebar: #f4eee4; /* Slightly darker warm cream */
+            --bg-card: #ffffff;
+            --text-main: #4a3f35; /* Soft dark brown */
+            --text-muted: #85786c;
+            --accent: #c05c45; /* Warm rusty red */
+            --accent-hover: #a14a36;
+            --border-light: #eaddce;
+            --border-heavy: #cbbcae;
+            
+            --font-display: 'Georgia', 'Times New Roman', serif;
+            --font-ui: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            padding: 1.5rem 1rem 1rem;
+            background-color: var(--bg-color);
+            border-bottom: 4px double var(--border-heavy);
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+            font-weight: normal;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .dedication {
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            font-style: italic;
+            color: var(--text-main);
+        }
+
+        /* --- Controls (Search & Filter) --- */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            background: #fffdfa;
+            border-bottom: 1px solid var(--border-light);
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            z-index: 10;
+        }
+
+        input[type="text"], select {
+            font-family: var(--font-ui);
+            font-size: 0.95rem;
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border-heavy);
+            border-radius: 20px; /* Soft pill shape */
+            background: var(--bg-color);
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            max-width: 350px;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(192, 92, 69, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+            padding-right: 2.5rem;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2212%22%20height%3D%228%22%20viewBox%3D%220%200%2012%208%22%3E%3Cpath%20fill%3D%22%234a3f35%22%20d%3D%22M6%208L0%200h12z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 10px;
+        }
+
+        /* --- Layout --- */
+        main {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Sidebar (Recipe List) --- */
+        .recipe-sidebar {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background: var(--bg-sidebar);
+            padding: 1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .recipe-item {
+            background: var(--bg-card);
+            padding: 1.25rem;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .recipe-item:hover {
+            border-color: var(--border-heavy);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .recipe-item.active {
+            background-color: #fffaf7; /* Very subtle warm blush */
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent);
+        }
+
+        .recipe-item .category {
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            margin-bottom: 0.4rem;
+        }
+
+        .recipe-item h3 {
+            font-size: 1.25rem;
+            font-weight: normal;
+            line-height: 1.3;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .recipe-item .author {
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Main Content (Recipe Detail) --- */
+        .recipe-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: none;
+            z-index: 20;
+        }
+
+        /* Mobile View Toggle Logic */
+        main.show-detail .recipe-sidebar {
+            display: none;
+        }
+        main.show-detail .recipe-content {
+            display: block;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .back-button:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* --- Recipe Inner Styling --- */
+        .recipe-card-inner {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .recipe-content h2 {
+            font-size: 2.2rem;
+            font-weight: normal;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 0.75rem;
+        }
+
+        .recipe-content .meta {
+            margin-bottom: 2rem;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 1.05rem;
+        }
+
+        .section-title {
+            font-family: var(--font-ui);
+            font-size: 1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .ingredients-list {
+            list-style: none;
+            margin-bottom: 2.5rem;
+            background: #fffdfa;
+            padding: 1.5rem;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+        }
+
+        .ingredients-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed var(--border-heavy);
+            font-family: var(--font-ui);
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+        
+        .ingredients-list li:last-child {
+            border-bottom: none;
+        }
+
+        .instructions {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            color: var(--text-main);
+        }
+
+        .empty-state {
+            padding: 3rem;
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-heavy); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* --- Desktop Layout --- */
+        @media (min-width: 900px) {
+            main {
+                flex-direction: row;
+            }
+            .recipe-sidebar {
+                width: 350px;
+                flex-shrink: 0;
+                border-right: 1px solid var(--border-heavy);
+                display: block !important;
+            }
+            .recipe-content {
+                position: static;
+                width: auto;
+                flex-grow: 1;
+                display: block !important;
+                padding: 2.5rem;
+            }
+            .back-button {
+                display: none !important; /* Hide back button on desktop */
+            }
+            .recipe-card-inner {
+                padding: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Ellis-Schild Cookbook</h1>
+        <p>Compiled by Margaret Huling Bonz &bull; July 1988</p>
+        <p class="dedication">Dedicated to the memory of Anna Schild Ellis (1898-1987)</p>
+    </header>
+
+    <div class="controls">
+        <input type="text" id="searchInput" placeholder="Search for recipes, ingredients...">
+        <select id="categorySelect">
+            <option value="All">All Categories</option>
+            <option value="Appetizers & Snacks">Appetizers & Snacks</option>
+            <option value="Soups & Stews">Soups & Stews</option>
+            <option value="Salads">Salads</option>
+            <option value="Vegetable Dishes">Vegetable Dishes</option>
+            <option value="Main Dishes">Main Dishes</option>
+            <option value="Strictly Southern">Strictly Southern</option>
+            <option value="Breads, Dressing, Etc.">Breads, Dressing, Etc.</option>
+            <option value="Cakes, Cookies, Candies">Cakes, Cookies, Candies</option>
+            <option value="Pies, Puddings, Desserts">Pies, Puddings, Desserts</option>
+            <option value="Beverages">Beverages</option>
+            <option value="Miscellaneous Good Stuff">Miscellaneous</option>
+        </select>
+    </div>
+
+    <main>
+        <div class="recipe-sidebar" id="recipeList">
+            <!-- Recipe list injected here -->
+        </div>
+
+        <div class="recipe-content" id="recipeDetail">
+            <!-- Selected recipe details injected here -->
+        </div>
+    </main>
+
+    <script>
+        const recipes = [
+            // APPETIZERS & SNACKS
+            { id: 1, title: "After School Snack", category: "Appetizers & Snacks", author: "Betty Ann Ellis Huling", ingredients: ["1 slice white bread", "Country butter", "Thin slices left over onions (from lunch)", "1 slice bread for top"], instructions: "Take a slice of white bread and spread with country butter. Put thin slices of left over onions (from lunch) on butter and cover with another slice of bread - yum, yum!" },
+            { id: 2, title: "Crab Dip", category: "Appetizers & Snacks", author: "Betty Ellis", ingredients: ["3 pkgs. (8 oz. cream cheese)", "1 T. prepared mustard", "1 tsp. onion juice", "1/2 c. mayonnaise", "1 tsp. powdered sugar", "3/4 cup sherry", "2 lbs. flaked crabmeat"], instructions: "Mix together over low heat. When blended, add 2 lbs. flaked crabmeat. Keep warm, serve with melba toast rounds, potato chips, etc." },
+            { id: 3, title: "Mamaw's Cheese & Crackers", category: "Appetizers & Snacks", author: "Betty Ann Ellis Huling", ingredients: ["Soda Crackers", "Black Pepper", "Hoop Cheese"], instructions: "On each cracker place a slice of cheese. Sprinkle with pepper. Put in hot oven until cheese melts slightly. Let cool and then wrap in waxed paper." },
+            { id: 4, title: "Oyster Cracker Snack", category: "Appetizers & Snacks", author: "Betty Ann Ellis Huling", ingredients: ["1-12 oz. package oyster crackers", "1/2 c. cooking oil", "1-4 oz. package Hidden Valley Original Ranch Salad (buttermilk) dressing mix", "2 tsp. dill weed", "Dash of garlic powder"], instructions: "Pour crackers in large bowl and mix with dry dressing mix, dill weed and garlic powder. Pour oil over crackers and stir until well coated. Put in a plastic bag and tie securely. Shake the contents." },
+            { id: 5, title: "Ro-Tel Dip", category: "Appetizers & Snacks", author: "Joy Ellis Buchanan", ingredients: ["1 can Ro-Tel (diced tomatoes and peppers)", "1 lb. mild sausage", "2-1 lb. pkgs. Velveeta cheese", "Taco chips"], instructions: "Melt cheese in microwave. Stir as it is being melted. Cook sausage in fry pan and drain. Add sausage to cheese. Puree' Ro-Tel in blender. Stir into cheese and sausage mixture. Use as a dip with taco chips." },
+            { id: 6, title: "Sausage Balls", category: "Appetizers & Snacks", author: "Joy Ellis Buchanan", ingredients: ["1 lb. mild sausage", "3 c. Bisquick", "1 lb. grated cheese"], instructions: "Add ingredients together. Roll into small balls and place on ungreased cookie sheet. Preheat oven to 400 degrees. Bake for 13-15 minutes." },
+            { id: 7, title: "Spinach Brownies", category: "Appetizers & Snacks", author: "Margaret Huling Bonz", ingredients: ["1 (10-oz.) pkg. frozen, chopped spinach, thawed", "1/4 c. melted butter", "1/2 c. chopped onion", "2 eggs, beaten", "1 c. flour", "1 tsp. baking powder", "16 oz. cheddar cheese, shredded", "1 tsp. salt", "1 c. milk"], instructions: "Drain spinach, squeezing out all moisture. Combine with cheese and onion in a large bowl. Mix salt, baking powder and flour, then stir into spinach. Beat eggs in a small bowl. Add butter and milk; stir into other ingredients. Pour into a 13x9x2-inch baking dish. Bake 35 minutes at 350 degrees. Cool and cut into squares. Brownies can be made ahead, frozen and reheated. Makes a great appetizer." },
+            
+            // SOUPS AND STEWS
+            { id: 8, title: "Black Bean Soup", category: "Soups & Stews", author: "Martha Caye Bogle", ingredients: ["2 onions", "3 T. butter", "1 ham bone, cracked", "1 celery rib with some leaves, chopped", "Salt & pepper (to taste)", "2 cloves garlic, minced", "1 lb. black beans, washed, soaked overnight and drained", "1 bay leaf", "1/2 cup Madeira or sherry"], instructions: "In a soup pot, saute' the onions and garlic in butter until transparent. Add the beans, ham bone, celery, bay leaf and 3 qts. water. Bring to a boil, skim surface scum, lower heat and cover, simmer for 4 hours. Remove ham bone and bay leaf. Puree' soup and return to pot. Add Madeira, salt and pepper, and heat through. Serves 6. Can be served with rice, sour cream, and lemon slices." },
+            { id: 9, title: "Depression Oyster Stew", category: "Soups & Stews", author: "Mary Ellis Womack", ingredients: ["1 can of oysters", "2 T. homemade butter", "Milk (enough to feed the family)", "Salt and sugar to taste"], instructions: "Place one can of oysters into a saucepan and simmer. Add 2 T. of homemade butter. Add enough milk to feed the family. Add salt and sugar to taste. Heat and eat!" },
+            { id: 10, title: "Mamaw's Oyster Stew", category: "Soups & Stews", author: "Betty Ann Ellis Huling", ingredients: ["1 can oysters not drained", "2 T. butter or oleo", "1/2 cup water", "Salt & pepper to taste", "Milk - Enough for however many you want to feed"], instructions: "Put oysters, butter and water in large saucepan. Bring to boil and boil for about one minute. Add milk and heat well but do not boil." },
+            { id: 11, title: "Mother's Vegetable Soup", category: "Soups & Stews", author: "Martha Jane Ellis Bogle", ingredients: ["Soup bone", "Piece of suet", "Salted water", "Several cans of tomatoes", "Coarsely shredded cabbage", "Chopped onions", "Cubed white potatoes", "Whole kernel corn", "Sliced carrots", "Any left-over vegetables", "Salt and pepper"], instructions: "If available, send a small girl to the grocery store for a soup bone and a piece of suet. Start the bone and suet simmering in a small amount of salted water. Add several cans of tomatoes (Schild's brand preferred) and continue simmering for 30 minutes. Add the vegetables and cook for at least one hour. Season with pepper and additional salt if needed. Serve as a main dish and by all means crumble your crackers in it." },
+            { id: 12, title: "Potato Cheese Soup", category: "Soups & Stews", author: "Margaret Huling Bonz", ingredients: ["1 c. peeled, sliced potatoes", "2 tsp. salt", "1 T. oil", "3 c. milk", "2 T. margarine", "1/4 tsp. pepper", "1 tsp. Worcestershire sauce", "2 c. water or vegetable stock", "1 small onion, sliced", "5 sprigs parsley", "1 c. grated cheese", "1 tsp. salt", "1/4 tsp. garlic powder"], instructions: "Cook the potatoes in water with salt until tender. Reserve cooking liquid. Saute' onion in oil until soft. Then place some of potatoes, the potato water, onion and parsley in a blender and puree, with the blender no more than half full, until all potatoes are smooth. Return potato mixture to pot and add the milk. Stirring continuously, add the cheese, margarine and seasonings. Heat until cheese is melted and soup is hot, but do not boil. Better the next day. Makes about 9 cups." },
+            
+            // SALADS
+            { id: 13, title: "24-Hour Salad", category: "Salads", author: "Lynne H. Huling", ingredients: ["1 head of lettuce, torn", "1/2 c. celery, chopped", "2/3 pkg. green peas thawed, drained (uncooked)", "1/2 c. green peppers, chopped", "1/2 c. red onion, slices", "10 oz. grated cheddar cheese", "1/2 jar Bacos", "1 1/2 c. salad dressing with 2 T. sugar"], instructions: "Layer in order given. Store in air tight, covered bowl. Toss just before serving. (Make 24-hours ahead of time.)" },
+            { id: 14, title: "Bean Salad", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1- No. 2 can green beans (drained)", "1- No. 2 can English peas (drained)", "1-2 oz. jar pimentos, sliced", "3/4 c. sugar", "1/2 c. salad oil", "1 small green pepper, diced", "1 small green onion, diced", "4 stalks celery, chopped", "1 c. vinegar"], instructions: "Combine beans, peas, pepper, onion, pimentos and celery. Mix sugar, vinegar & oil. Cook until mixture comes to rolling boil. Cool. Add to salad. Refrigerate 24-hours before serving." },
+            { id: 15, title: "Broccoli Salad", category: "Salads", author: "Margaret Huling Bonz", ingredients: ["2 heads broccoli (or cauliflower or mixture)", "1 small onion, chopped", "10 slices bacon, crumbled", "1/2 c. raisins", "1/3 c. shredded cheese", "1 c. mayonnaise (dressing)", "2 T. vinegar (dressing)", "1/3 c. sugar (dressing)"], instructions: "Combine broccoli, onion, bacon, raisins, and cheese. Mix mayonnaise, vinegar, and sugar for dressing. Pour over salad." },
+            { id: 16, title: "Calico Slaw", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 head cabbage, shredded", "1 green pepper, chopped", "1 pimento, chopped", "1 red onion, chopped", "1 c. sugar", "1 T. salt", "1 c. vinegar", "1 T. celery seed", "3/4 c. oil", "1 T. dry mustard"], instructions: "Combine cabbage, onion, pepper. Mix other ingredients. Pour over. Let stand 24-hours. Keeps for weeks." },
+            { id: 17, title: "Cashew Chicken Salad", category: "Salads", author: "Betty Ann Ellis Huling", ingredients: ["1 1/2 lbs. chicken breast meat cooked & cubed", "2/3 c. seedless raisins", "2 hard boiled eggs, chopped", "2/3 c. toasted cashews", "2 stalks celery, chopped", "2 T. pickle relish", "3/4 c. mayonnaise", "3/4 c. sour cream", "Salt & pepper, to taste"], instructions: "Combine all ingredients. Mix well and chill." },
+            { id: 18, title: "Cold Rice Salad", category: "Salads", author: "Margaret Huling Bonz", ingredients: ["5 c. chicken stock", "2 c. uncooked, long grain white rice", "18 oz. oil marinated artichoke hearts, chopped", "5 green onions, chopped", "1 large green pepper, diced", "14 oz. jar pimento stuffed olives, diced", "3 large celery stalks, diced", "1/4 c. chopped, fresh parsley", "1 tsp. curry powder", "2 c. mayonnaise", "Reserved artichoke marinade", "Salt & pepper, to taste"], instructions: "Bring stock to boil. Stir in rice and return to boil. Lower heat, cover & simmer for 20 minutes or until rice is tender. Cool. Drain artichokes, reserving marinade. Add to rice with onions, olives, green pepper, celery and parsley. Combine reserved marinade with curry, mayonnaise, salt & pepper. Thoroughly toss with rice mixture. Refrigerate until ready to serve. Serves 12-16." },
+            { id: 19, title: "Congealed Coconut Salad", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 box lemon gelatin", "1 c. boiling water", "Juice of 1 lemon", "1 No. 2 1/2 crushed pineapple", "1/2 lb. shredded cheese", "1 can shredded coconut", "2 c. marshmallows", "1 c. nuts", "3 medium carrots, shredded"], instructions: "Dissolve gelatin. Add water. Chill. Add remaining ingredients. Chill." },
+            { id: 20, title: "Cottage Cheese Salad", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 pkg. lime gelatin", "1 1/4 c. boiling water", "1 c. crushed pineapple", "12 large marshmallows, quartered", "1 carton cottage cheese", "1/3 c. mayonnaise", "1/4 c. nuts"], instructions: "Dissolve gelatin in hot water. Cool. Whip. Fold in mayonnaise. Gently fold in remaining ingredients. Pour into mold. Refrigerate until congealed." },
+            { id: 21, title: "Cranberry Salad", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["4 c. fresh cranberries", "3 unpeeled apples, cored", "1 c. sugar", "1 sm. can crushed pineapple", "2 pkgs. small marshmallows", "1 pt. whipped cream", "2 c. nuts (optional)"], instructions: "Grind apples & cranberries together. Add sugar, pineapple and marshmallows. Chill over night. Add whipped cream and nuts. Freeze. 25 servings." },
+            { id: 22, title: "Cranberry - Raspberry Salad", category: "Salads", author: "Betty Ann Ellis Huling", ingredients: ["1-6 oz. box raspberry jello", "1 can whole cranberry sauce", "1 large can crushed pineapple, not drained", "1/2 cup nuts", "2 cups boiling water"], instructions: "Dissolve jello in 2 cups boiling water. Let cool and add remaining ingredients." },
+            { id: 23, title: "Lemon-Lime Congealed Salad", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 pkg. lime gelatin", "1 1/2 c. water", "1 small can crushed pineapple", "1 cup hot water", "1/2 pt. whipped cream", "2-3 oz. pkg. cream cheese, softened", "1 pkg. lemon jello"], instructions: "Dissolve lime gelatin in hot water. Chill until mixture begins to congeal. Add pineapple. Chill until firm. Dissolve lemon gelatin in 1 1/2 c. water. Chill until partially thickened. Mix half whipped cream into cream cheese. Mix remaining cream with lemon jello. Pour lemon mixture over lime layer. Chill. Spread cheese-cream mixture over lemon. Chill." },
+            { id: 24, title: "Potato Salad", category: "Salads", author: "Lisa Womack", ingredients: ["8 cubed potatoes (boiled)", "About 1 cup mayo", "About 3 T. mustard", "3 boiled eggs (diced)", "3 cubed pickles", "About 2 T. vinegar", "Salt to taste"], instructions: "Mix and chill." },
+            { id: 25, title: "Salad Dressing-in-a-Jar", category: "Salads", author: "Margaret Huling Bonz", ingredients: ["1/4 c. lemon juice (fresh)", "1/4 c. olive oil", "2 cloves garlic, mashed, or 1/2 tsp. garlic powder", "1/2 tsp. ground pepper", "1 egg, beaten", "1 tsp. Worcestershire sauce", "1/2 c. freshly grated Parmesan cheese", "1/2 tsp. salt", "4 to 6 anchovies, mashed"], instructions: "Shake ingredients together in a one-pint jar. Shake with vigor. Keep in refrigerator several hours before serving. Pour over salad greens and croutons and toss lightly. Yields 1/2 pint." },
+            { id: 26, title: "Schild Grant's Tuna Salad", category: "Salads", author: "Margaret Huling Bonz", ingredients: ["1 large can tuna", "Mayonnaise (couple of large spoonsful)", "2 boiled eggs, chopped", "1 stalk celery, chopped", "Blue food coloring"], instructions: "Mix all the above together until desired consistency and hue." },
+            { id: 27, title: "Strawberry Salad", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 pkg. strawberry gelatin", "1 c. hot water", "1 c. 7-up, chilled", "1 pt. frozen strawberries, drained", "1 c. celery, diced", "1 c. crushed pinapple, drained", "1 c. nuts, optional"], instructions: "Dissolve jello in hot water, cool. Add 7-up, strawberries, celery, pineapple and nuts. Chill." },
+            { id: 28, title: "Strawberry Dessert Salad", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1-3 oz. pkg. strawberry gelatin", "1 pt. strawberry ice cream", "1 c. boiling water", "1/2 c. pecans", "1-10 oz. pkg frozen berries", "3 bananas, sliced", "1/2 pt. whipped cream"], instructions: "Pour boiling water over jello, stir until dissolved. Add strawberries. Chill but do not congeal. Beat ice cream until smooth. Add chilled jello and blend. Fold in whipped cream until blended. Add nuts and bananas. Pour into 9x13 dish or mold. Serves 15." },
+            { id: 29, title: "Taco Salad", category: "Salads", author: "Joy Ellis Buchanan", ingredients: ["1 lb. ground beef", "1 pkg. onion soup mix", "1 can pinto beans, drained", "2-3 tomatoes, quartered", "1 head of lettuce, chopped", "4 oz. grated cheddar cheese", "3/4 bag taco chips", "1 lg. bottle Catalina salad dressing"], instructions: "Brown beef with onion soup mix. Drain. Cool. Place in bowl. Add beans, tomatoes, lettuce, and cheese. Add taco chips and dressing just before serving." },
+            { id: 30, title: "Wilted Lettuce", category: "Salads", author: "Martha Jane Ellis Bogle", ingredients: ["3 slices bacon", "1/2 c. water", "1 1/2 tsp. salt", "1 egg, well beaten", "1/2 c. vinegar", "2 T. sugar", "1 small onion, minced", "Fresh lettuce"], instructions: "Snip bacon in small pieces in large skillet. Saute until crisp. Stir in sugar, vinegar, salt, onion and egg. Heat to boiling stirring constantly. Wash and drain lettuce. Tear into small pieces. Toss with hot dressing in skillet." },
+            { id: 31, title: "Wilted Lettuce (Alternative)", category: "Salads", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["7 cups torn leaf lettuce", "1 bunch onions, sliced", "1/4 c. bacon drippings", "1/4 c. vinegar", "1/4 tsp. salt"], instructions: "Combine the lettuce and onions and set aside. Combine the drippings, vinegar and salt. Bring to a boil. Pour over the lettuce and onion mixture. Serve immediately." },
+
+            // VEGETABLE DISHES
+            { id: 32, title: "Aunt Ethel's Sliced Tomatoes", category: "Vegetable Dishes", author: "Margaret Huling Bonz", ingredients: ["Plump, juicy tomatoes"], instructions: "Choose enough plump, juicy tomatoes to feed those present. Tomatoes should be cold. Peel the tomato skin off with care. Cut into thick slices." },
+            { id: 33, title: "Cauliflower Marranca", category: "Vegetable Dishes", author: "Martha Caye Bogle", ingredients: ["1 lb. mushrooms, sliced", "Juice of 1 lemon", "1 large head cauliflower, in flower pieces", "1 large onion, chopped", "3 cloves crushed garlic", "Basil, salt and pepper", "3 cups cooked brown rice or millet, salted and buttered", "2 1/2 cups grated cheese of your choice"], instructions: "Saute' mushrooms in butter with juice of 1 lemon. Saute' onion with crushed garlic, basil, salt and pepper. Combine everything. Bake covered, 1/2 hour at 350 degrees. 5-6 servings." },
+            { id: 34, title: "Green Beans", category: "Vegetable Dishes", author: "Margaret Huling Bonz", ingredients: ["3 or 4 pounds fresh green beans", "Salt", "Piece of salt pork or 2-3 slices bacon", "Water"], instructions: "Snap the beans. Put in large pot with salt pork or bacon. Cover with water. Add some salt. Bring to boil, then simmer for minimum of 12 hours. When the green beans turn grey, they are done." },
+            { id: 35, title: "Green Bean Bake", category: "Vegetable Dishes", author: "Joy Ellis Buchanan", ingredients: ["1 can Campbell's cream of mushroom soup", "1/2 c. milk", "1 tsp. soy sauce", "Dash pepper", "3 c. cooked green beans", "1 can (3 1/2 oz.) French fried onions"], instructions: "In 1 1/2 qt. casserole, blend soup, milk, soy sauce, dash pepper. Stir in beans and 1/2 can onions; bake at 350 degrees for 25 minutes. Stir. Top with remaining onions. Bake 5 minutes more. Makes about 4 cups." },
+            { id: 36, title: "Hash Brown Casserole", category: "Vegetable Dishes", author: "Betty Ann Ellis Huling", ingredients: ["1-2 lb. pkg. frozen hash browns, thawed", "1 can cream of chicken soup", "2 c. grated cheese", "1/2 tsp. pepper", "2 small cartons sour cream", "1/2 c. chopped onion", "1/3 c. softened margarine", "2 cups crushed cornflakes", "1/4 cup softened margarine (for topping)"], instructions: "Mix all. Pour in shallow buttered casserole. Sprinkle over top 2 cups crushed cornflakes mixed with 1/4 cup softened margarine. Bake at 350 degrees for 45 min. Can be frozen. Serves 12" },
+            { id: 37, title: "Irish Potato Patties", category: "Vegetable Dishes", author: "Betty Ann Ellis Huling", ingredients: ["Cold mashed potatoes", "1 tablespoon flour", "1 egg", "Hot fat for frying"], instructions: "Mash cold mashed potatoes with a fork. Add one tablespoon flour and one egg; work all together and pat into thin round cakes. Fry in skillet that has hot fat. Brown on one side, turn and brown on other." },
+            { id: 38, title: "Mamaw's Pickled Beets", category: "Vegetable Dishes", author: "Mary Ellis Womack", ingredients: ["4 qts. small beets", "3 c. sugar", "3 c. vinegar", "3 c. water", "1/2 tsp. whole cloves", "2 tsp. allspice", "3-inch stick cinnamon", "1 tsp. salt"], instructions: "Cook beets. Combine all other ingredients. Bring to a boil and simmer 15 minutes. Add beets and simmer 5 minutes or longer (until they are good and hot.) Put beets in jars and bring your syrup to a boil. Pour over the beets. Seal at once." },
+            { id: 39, title: "Potato Pancakes", category: "Vegetable Dishes", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["6 med. potatoes, peeled & quartered", "1/2 c. milk", "2 tsp. salt", "1 large onion, quartered", "1/2 c. to 1 c. flour", "2 eggs", "Oil for frying"], instructions: "In blender, whirl potatoes, onions and milk until potatoes are coarsely grated. Pour into bowl, mix in flour, salt & eggs. Fry. Drain on paper toweling." },
+            { id: 40, title: "Scalloped Tomatoes", category: "Vegetable Dishes", author: "Mary Ellis Womack", ingredients: ["1 can M. Schild & Co. tomatoes", "Two slices stale bread", "1/2 c. sugar"], instructions: "Place in sauce pan and cook for about ten minutes." },
+            { id: 41, title: "Spinach Casserole (Herb Dressing)", category: "Vegetable Dishes", author: "Betty Ann Ellis Huling", ingredients: ["2 pkgs. frozen spinach, chopped", "1 stick butter, divided in half", "Salt & pepper to taste", "1-8 oz. pkg. cream cheese", "1 c. Pepperidge Farm herb dressing"], instructions: "Cook spinach according to directions on package. Drain well and while still hot, add cream cheese broken into pieces and one-half stick of butter. Mix well and season to taste with salt and pepper. Put spinach in casserole and cover with herb dressing to form a top crust. Pour over the dressing the other half stick of butter, melted. Bake in 350 degree oven for 20 to 30 minutes, until thoroughly hot." },
+            { id: 42, title: "Spinach Casserole (Cheese)", category: "Vegetable Dishes", author: "Martha Caye Bogle / Mary Anna Bogle", ingredients: ["2 pkg. frozen, chopped spinach, drained", "3/4 to 1 c. extra sharp cheddar cheese, grated", "1 sm. pkg. noodles, cooked & drained", "1 can cheddar cheese soup", "1 sm. can evaporated milk", "1/2 stick margarine"], instructions: "Mix all ingredients, except some of the grated cheese. Pour into casserole dish, sprinkle remaining cheese on top. Bake at 350 degrees until bubbly about 20 minutes. Serves 6-8." },
+            { id: 43, title: "Squash Supreme", category: "Vegetable Dishes", author: "Mary Anna Bogle", ingredients: ["2 c. cooked yellow squash, well-drained", "1 carrot, grated", "1 small onion, chopped", "1 c. sour cream", "1 (10 3/4 oz.) can cream of chicken soup (undiluted)", "Salt and pepper to taste", "Herb seasoned crumbs", "Butter or margarine"], instructions: "Mash squash. Add sour cream, cream of chicken soup, carrot, onion, salt and pepper to squash and blend well. Sprinkle a layer of crumbs in a shallow baking dish. Spoon squash mixture over crumbs. Cover with additional crumbs and dot generously with butter (or margarine). Bake at 350 degrees for 30-45 min." },
+            { id: 44, title: "Sweet Potato Casserole", category: "Vegetable Dishes", author: "Joy Ellis Buchanan", ingredients: ["2 c. drained sweet potatoes, mashed", "3/4 c. margarine, melted", "1/2 c. milk", "2 eggs", "1 1/4 c. white sugar", "1/2 tsp. cinnamon", "3/4 stick margarine (topping)", "1/2 c. brown sugar (topping)", "1/2 c. chopped pecans (topping)"], instructions: "Mix together all except topping. Bake at 400 degrees for 30 minutes. While baking, cook topping on stove until margarine is melted, then put on top of casserole and brown in oven." },
+            { id: 45, title: "Sweet Potatoes - Mashed", category: "Vegetable Dishes", author: "Betty Ann Ellis Huling", ingredients: ["5 lbs. sweet potatoes, boiled in jackets, peeled & mashed", "1/2 c. flour", "1 c. sugar (or to taste)", "3 eggs, beaten", "1 T. cinnamon", "1 stick margarine", "About 1 c. milk", "Marshmallows"], instructions: "Mix all together and put in shallow casserole dish. Bake at 350 degrees until set. Cover top with marshmallows and brown. (I add 1 tsp. vanilla.)" },
+
+            // MAIN DISHES
+            { id: 46, title: "Barbecue Sauce for BBQ", category: "Main Dishes", author: "Lynne Huling", ingredients: ["1 c. ketchup", "1/3 c. Worcestershire sauce", "1 tsp. chili powder", "1 tsp. salt", "2 dashes Tabasco sauce", "1 c. water", "2 tsp. onion salt"], instructions: "Mix all ingredients and simmer for 30 to 45 minutes. Pressure round steak for 1 hour (or other cuts of meat). Tear meat into small pieces and pour sauce over. Simmer for 30 minutes." },
+            { id: 47, title: "Barbecued Pot Roast", category: "Main Dishes", author: "Joy Ellis Buchanan", ingredients: ["3-4 lb. Arm or Blade Pot Roast", "Instant meat tenderizer", "1/2 c. bottled barbecue sauce", "1 T. Worcestershire sauce", "Dash each of crushed thyme, basil & oregano", "1-2 T. soy sauce", "1 clove garlic, minced"], instructions: "Use tenderizer on meat according to label directions. Place in Dutch oven. Pour Chef's sauce over. Cover; bake at 325 degrees for 2 1/2 - 3 hours." },
+            { id: 48, title: "Chicken Casserole", category: "Main Dishes", author: "Betty Ann Ellis Huling", ingredients: ["1 cooked chicken (retain broth)", "1 can cream of celery or mushroom soup", "1 stick margarine", "1 can cream of chicken soup", "1 can chicken broth (use from chicken)", "1/2 pkg. Pepperidge Farm Stuffing (Herb Seasoned)"], instructions: "Cook chicken and remove from bone. Place in long casserole dish. Mix and heat soups and broth until smooth & bubbly. Pour soup mixture over chicken. Melt margarine and add stuffing. Mix until moist. Spread evenly over chicken & soups. Bake at 350 degrees for 30 or 35 minutes." },
+            { id: 49, title: "Chicken Ole'", category: "Main Dishes", author: "Jan Bogle", ingredients: ["12 tortillas (each cut into 6 or 8 pieces)", "1 can cream of chicken soup", "1 can cream of mushroom soup", "1-7 oz. can green chili salsa or whole green chiles cut up", "4 cups coarsely chopped, cooked chicken or turkey", "1 cup dairy sour cream", "1 T. (or less) grated onion", "1 1/2 cups grated cheddar cheese"], instructions: "Lightly grease sides and bottom of slow cooking pot. Arrange alternate layers of tortillas with chicken and mixture of undiluted soups, salsa, sour cream and onion. Cover and cook on low 4 to 5 hours. Sprinkle with cheese and cook on low another 15 or 20 minutes." },
+            { id: 50, title: "Chili Relleno Casserole", category: "Main Dishes", author: "Margaret Huling Bonz", ingredients: ["1-7 oz. can whole green chiles", "1 c. grated cheddar cheese", "2 oz. plain yogurt", "2 eggs", "2 T. all-purpose flour", "1/2 tsp. chili powder", "1/8 tsp. ground cumin", "1/2 c. chili salsa"], instructions: "Split chiles and open flat. Cover bottom of 1-quart greased baking dish with half the chiles. Sprinkle with half the cheese. Repeat for a second layer. Beat together yogurt, eggs, flour, chili powder, and cumin until smooth; pour over chili-cheese layers. Bake at 350 degrees for 30 minutes or until set. Pour chili salsa over casserole and bake 15 minutes longer." },
+            { id: 51, title: "Flank Steak (Marinated)", category: "Main Dishes", author: "Mary Anna Bogle", ingredients: ["Flank steak (1/2 lb./person)", "1/2 c. soy sauce", "3 T. honey", "1 clove garlic, crushed", "1 tsp. grated fresh ginger"], instructions: "Prepare marinade by mixing ingredients well. Marinate flank steak 1 to 2 hours at room temperature or all day in refrigerator. Broil or grill until desired doneness. Slice flank steak thinly at an angle and serve while still hot." },
+            { id: 52, title: "Hamburger Stroganoff", category: "Main Dishes", author: "Mamaw's via Betty Jane Bogle Perlack", ingredients: ["1 lb. ground chuck", "1 T. flour", "1 can mushrooms", "1 medium onion (chopped)", "1 can cream of chicken soup", "1 carton sour cream", "1/2 c. sherry wine"], instructions: "Brown onions & meat. Add flour, mixing with meat. Add 1/2 c. sherry wine with soup. Cook slowly 10 minutes. Add mushrooms. Cook 10 minutes more. Just before serving fold the sour cream and serve on rice." },
+            { id: 53, title: "Hash", category: "Main Dishes", author: "Margaret Huling Bonz", ingredients: ["Pot roast leftovers", "8-10 potatoes, diced", "Salt", "2-3 onions, chopped", "Water", "Flour (optional)"], instructions: "Boil ingredients until potatoes are done. If necessary, thicken broth with flour to make a gravy-like consistency. Serve throughout the week with cornbread and any other leftovers." },
+            { id: 54, title: "Papaw's 'Cuban Stew' (Piccadillo)", category: "Main Dishes", author: "Betty Ellis", ingredients: ["2 lbs. ground beef", "1 med. onion, chopped", "1 med. green pepper, chopped", "1 large can tomatoes", "1 cup raisins", "1/2 cup sliced green olives", "1/2 tsp. garlic powder", "Salt & pepper"], instructions: "Brown meat, onions and pepper. When browned, add remaining ingredients. Simmer over medium heat for 20 minutes. Serve over rice." },
+            { id: 55, title: "Lasagne", category: "Main Dishes", author: "Joy Ellis Buchanan", ingredients: ["1 lb. ground beef", "1 onion, diced", "1/2 lb. ground sausage", "1 garlic clove, minced", "1 lb. can of tomatoes", "15 oz. can tomato sauce", "2 T. parsley flakes", "1 tsp. salt", "2 T. sugar", "1 tsp. basil leaves", "3 cups cottage cheese", "1 T. parsley", "1 tsp. oregano", "3/4 lb. mozzarella", "1/2 c. grated Parmesan cheese", "1 1/2 tsp. salt", "1/2 c. parmesan cheese", "1 package lasagne noodles"], instructions: "Brown and drain meats, onions, garlic. Combine tomatoes, sauce, sugar, basil, salt, parsley flakes and add to beef mixture. Combine cottage cheese, parsley, oregano. Grate mozzarella and parmesan. Cook noodles. Layer: Noodles -- Meat Mixture -- Mozzarella Mix -- Cottage Cheese Mix. End with meat and parmesan cheese." },
+            { id: 56, title: "Lemon/Garlic Chicken", category: "Main Dishes", author: "Martha Caye Bogle", ingredients: ["4 large chicken breasts", "1 clove fresh garlic", "2 fresh lemons", "1 T. butter or margarine", "Salt & pepper to taste", "4 green onions"], instructions: "Saute' the garlic in the butter until tender. Brown the chicken breasts in the butter/garlic mixture. Add salt & pepper as chicken is cooking. After chicken has browned, add the juice from the lemons, cover and let simmer for 15-20 minutes. Chop green onion, sprinkle on top of chicken and let cook for 3-4 more mintues. Serve immediately!" },
+            { id: 57, title: "Mary Ruth's Barbeque", category: "Main Dishes", author: "Scott Ellis Womack", ingredients: ["2-lb. chuck or pork roast", "1 chopped onion", "1 chopped green pepper", "3/4 c. ketchup", "2 T. butter", "2 T. brown sugar", "2 T. mustard", "1 T. Worchestershire", "Tobasco to taste"], instructions: "Bake roast. Debone and cut into small pieces. Add remaining ingredients. Cook on low heat until the meat fibers fall apart and the sauce thickens." },
+            { id: 58, title: "Salmon Croquettes", category: "Main Dishes", author: "Mary Ellis Womack", ingredients: ["1 can salmon", "4 crackers", "1 egg", "Fat for frying"], instructions: "Crumble the crackers into the salmon and eggs. Make patties and brown each side by frying in about 1/4 inch of fat." },
+            { id: 59, title: "Scallops and Rice au Gratin", category: "Main Dishes", author: "Margaret Huling Bonz", ingredients: ["1 lb. fresh scallops", "1/4 c. chopped celery", "1/4 c. butter", "1 1/4 c. milk", "1 c. grated sharp Cheddar cheese", "1/4 c. chopped onion", "1/2 c. chopped green pepper", "1/4 c. all-purpose flour", "2 c. cooked rice", "Salt & freshly ground black pepper"], instructions: "Preheat oven 350. Cut scallops. Cook onion, celery, green pepper in butter. Blend in flour, salt, pepper. Gradually add milk. Add scallops. Arrange half of rice, scallops, cheese in buttered casserole, repeat layers. Bake until thoroughly heated and cheese is golden brown." },
+            { id: 60, title: "Skip's Chicken Dish", category: "Main Dishes", author: "Unknown", ingredients: ["1 box wild rice mix cooked", "3 cans boned chicken", "1 can chopped water chestnuts", "1 cup slivered almonds", "3 cans mushroom soup", "1 cup chopped celery (optional)"], instructions: "Add to cooked rice. Bake at 325 degrees for 1 hour. Serve with peas, hot bread and a tossed salad." },
+            { id: 61, title: "Sunday Night Mush", category: "Main Dishes", author: "Martha Jane Ellis Bogle", ingredients: ["1 c. cornmeal", "1 1/4 quarts boiling water", "1 tsp. salt"], instructions: "Stir cornmeal slowly into rapidly boiling salted water. Bring to a boil, reduce heat and stir until thickened. Cook for about 15 minutes longer over low heat, stirring frequently. Serve in bowl. Top with sugar and lots of butter." },
+            { id: 62, title: "Super Chili Con Carne", category: "Main Dishes", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["2 lbs. hamburger", "1 can kidney or pinto beans", "1 can tomatoes", "1 green pepper", "1 T. chili powder", "2 medium onions (diced)", "1 clove garlic, minced", "3 tsp. caraway seeds", "1 1/2 T. flour", "2 tsp. black pepper", "1 1/2 tsp. salt", "2 T. Crisco"], instructions: "Brown meat well. Brown onions in Crisco and put with meat. Pour on 1/2 c. water. Let simmer slowly for 45 minutes. Add all ingredients. Simmer 1 1/2 hours." },
+            { id: 63, title: "Yassa", category: "Main Dishes", author: "Brenda Bogle", ingredients: ["1 or 2 chickens, cut up", "5 lb. onions, sliced", "2-3 red peppers", "Oil for frying", "4-5 heads garlic", "1 c. vinegar or 1 c. fresh lemon juice", "1 T. black pepper"], instructions: "In large bowl, combine chicken, sliced onions, crushed garlic, lemon juice & spices. Stir well and marinate overnight. Remove chicken and fry until brown. Remove & set aside. Remove onions from marinade and fry until limp. Return onions & chicken to marinade and simmer for 1 hour. Serve over rice." },
+
+            // STRICTLY SOUTHERN
+            { id: 64, title: "Aunt Fanny's Baked Squash", category: "Strictly Southern", author: "Sue Womack Henderson", ingredients: ["3 lb. yellow squash", "1/2 c. cracker crumbs", "1 stick oleo", "1 tsp. salt", "1/2 c. chopped onion", "2 eggs", "1 T. sugar", "1/2 tsp. pepper"], instructions: "Cook squash until tender and mash. Drain, add other ingredients. Place in casserole. Bake at 375 degrees for 1 hour." },
+            { id: 65, title: "Banana Pudding for a Crowd", category: "Strictly Southern", author: "Betty Ann Ellis Huling", ingredients: ["1-8 oz. carton sour cream", "2-large boxes instant vanilla pudding", "6 to 8 bananas", "1-8 oz. carton Cool Whip", "6 c. milk", "Box of vanilla wafers"], instructions: "Mix sour cream, Cool Whip, vanilla pudding and milk. Pour alternately over wafers and bananas." },
+            { id: 66, title: "Deviled Eggs", category: "Strictly Southern", author: "Margaret Huling Bonz", ingredients: ["2 dozen freshly laid eggs", "Mustard (French's)", "Mayonnaise", "Dill pickle juice", "Paprika"], instructions: "Hardboil eggs. Peel off shells. Cut in half longways. Remove yolks, mash and mix with mustard, mayonnaise and pickle juice. Put mixture back into empty egg pocket and sprinkle with paprika. Refrigerate." },
+            { id: 67, title: "Miz Perry's Chicken", category: "Strictly Southern", author: "Margaret Huling Bonz", ingredients: ["1 hen that has stopped laying eggs"], instructions: "Proceed to Mamaw's chicken coop... Select a hen... twist off its head... dip in boiling water, and pluck out feathers. Cut into frying size pieces. Follow Joy Ellis Buchanan's recipe elsewhere." },
+            { id: 68, title: "Peanut Butter & Banana Sandwiches", category: "Strictly Southern", author: "Margaret Huling Bonz", ingredients: ["Large banana", "Peanut butter", "Bread"], instructions: "Mash a large banana into a sizeable glob of peanut butter. Use as a sandwich filling. Cut sandwiches in halves diagonally for festive picnic touch." },
+            { id: 69, title: "Slaw", category: "Strictly Southern", author: "Martha Caye Bogle", ingredients: ["1 small head of cabbage", "3 T. vinegar", "Mayonnaise (Hellman's is best!)", "Salt & pepper to taste", "1/2 small onion", "2 T. sugar", "1 carrot"], instructions: "Finely grind cabbage, carrot and onion. Cover cabbage with water for 2 seconds. Drain. Mix ingredients. Add mayonnaise to desired taste & consistency." },
+            { id: 70, title: "Soup Beans (Quick and Easy)", category: "Strictly Southern", author: "Martha Caye Bogle", ingredients: ["3-15 oz. cans of Luck's brand Mixed Beans", "Salt to taste", "2 cans water", "3/4 stick of butter", "1 tsp. sugar", "Diced raw onions (optional)"], instructions: "Remove pork from beans. Place all ingredients in large pot. Cover with lid; heat to boil; and simmer at least 30 minutes. Add onions if desired." },
+            { id: 71, title: "Southern Corn Bread", category: "Strictly Southern", author: "Martha Caye Bogle", ingredients: ["2 cups self-rising cornmeal mix", "1 egg", "1 1/4 - 1 1/2 cups milk", "1/4 cup cooking oil", "1 or 2 T. sugar (optional)"], instructions: "Preheat well-greased 8-inch heavy skillet in 425 degree oven. Blend all ingredients and pour into hot skillet. Bake for 25-30 minutes." },
+            { id: 72, title: "Southern Fried Chicken", category: "Strictly Southern", author: "Joy Ellis Buchanan", ingredients: ["1 1-2 lb. fryer", "1/2 tsp. garlic salt", "1 cup flour", "2 tsp. salt", "1 tsp. pepper", "1 cup shortening"], instructions: "Cut chicken into serving pieces. Rub with salt. Sprinkle chicken with garlic salt & pepper. Place flour in bag. Shake chicken in flour. Brown chicken in shortening over medium heat. Reduce heat. Cook covered, until tender." },
+            { id: 73, title: "Strawberry Shortcakes", category: "Strictly Southern", author: "Betty Ann Ellis Huling", ingredients: ["2 1/3 cups Bisquick mix", "3 T. sugar", "1/2 cup milk", "3 T. butter, melted", "Strawberries", "Whipped cream"], instructions: "Heat oven to 425. Mix Bisquick, sugar, milk, butter with fork. Knead dough 8 to 10 times on lightly floured board. Roll dough 1/4\" thick. Cut with floured 4\" biscuit cutter. Bake on ungreased sheet 10 minutes. Serve with strawberries and whipped cream." },
+
+            // BREADS, DRESSING, ETC.
+            { id: 74, title: "Angel Biscuits", category: "Breads, Dressing, Etc.", author: "Betty Ann Ellis Huling", ingredients: ["1 pkg. yeast", "2 T. lukewarm water", "1 cup shortening", "5 cups sifted flour", "1 tsp. baking soda", "3 tsp. baking powder", "4 T. sugar", "1 tsp. salt", "2 cups buttermilk"], instructions: "Dissolve yeast in lukewarm water. Sift together dry ingredients. Cut in shortening. Add yeast and buttermilk to dry mixture. Knead enough to hold together and roll the dough 1/2 to 3/4 inch thickness. Cut with biscuit cutter and fold in half. Bake at 400 degrees for 20 minutes." },
+            { id: 75, title: "Aunt Ethel's Freezer Rolls", category: "Breads, Dressing, Etc.", author: "Mary Ellis Womack", ingredients: ["6 T. shortening", "3 T. sugar", "1 cup milk", "Flour to make soft dough (about 3 or 4 cups)", "1 cake yeast (or package)", "3/4 cup water", "2 tsp. salt"], instructions: "Cream shortening and sugar. Heat milk but do not boil. Pour over creamed mixture and stir. Cool. Add yeast to lukewarm water, stir into cooled milk mixture. Add salt and flour. Knead. Place in greased pan. Brush with melted margarine. Freeze. Allow 3 hours to thaw and rise. Bake at 425 degrees for 12-15 minutes." },
+            { id: 76, title: "Cornbread", category: "Breads, Dressing, Etc.", author: "Scott Ellis Womack", ingredients: ["1 cup cornmeal", "1/2 tsp. baking soda", "1 egg", "2 T. oil", "1 tsp. salt", "2 tsp. baking powder", "1 cup buttermilk"], instructions: "Mix and sift dry ingredients. Combine and beat egg and oil. Add buttermilk. Preheat oven and 8-inch skillet to 450 degrees. Combine all ingredients and bake 15-20 minutes." },
+            { id: 77, title: "Dressing", category: "Breads, Dressing, Etc.", author: "Betty Ann Ellis Huling", ingredients: ["Approx 1 1/2 qts. chicken or turkey broth", "1 large onion, chopped fine", "1 c. celery chopped fine", "2 T. rubbed sage", "5 cups cornbread crumbs or equal proportions biscuit/cornbread", "3 eggs, beaten"], instructions: "Place all ingredients in a large mixing bowl. Mix well and cover tightly and place in refrigerator to soak over night. Put in baking pan and bake in preheated oven at 350 degrees for 25 or 30 minutes." },
+            { id: 78, title: "Giblet Gravy", category: "Breads, Dressing, Etc.", author: "Martha Jane Ellis Bogle", ingredients: ["Liver, heart, gizzard and neck of turkey", "3 eggs, hard boiled and chopped", "1/2 cup drippings from turkey", "Water and flour (for paste)", "Salt & pepper"], instructions: "Wash parts of turkey. Cover with water and simmer for 45 minutes. Remove giblets. Chop meat fine. Make a thin paste of water and flour. Add stock and drippings slowly to paste, beating constantly. Cook until thickened. Add chopped giblets and eggs. Season to taste." },
+            { id: 79, title: "Mother's Corn Bread Dressing", category: "Breads, Dressing, Etc.", author: "Martha Jane Ellis Bogle", ingredients: ["1 1/2 qt. crumbled biscuits and light bread", "1 1/2 qt. crumbled corn bread", "1 1/2 c. finely chopped onion", "1 c. finely chopped celery", "10 eggs, slightly beaten", "5 c. drippings from turkey", "Milk", "Sage, salt and pepper to taste"], instructions: "Combine the above and add enough milk to make a very moist mixture. Add sage, salt and pepper to taste. Bake in a buttered shallow pan at 350 degrees until dressing is firm and a golden brown." },
+            { id: 80, title: "Monkey Bread", category: "Breads, Dressing, Etc.", author: "Joy Ellis Buchanan", ingredients: ["3 cans buttermilk biscuits", "2 tsp. cinnamon", "1/2 c. brown sugar", "1/2 c. sugar", "1 stick margarine", "1/2 c. chopped nuts (optional)"], instructions: "Cut biscuits in fourths. Mix sugar & cinnamon in bag. Put biscuit pieces in bag and shake to coat. Arrange in tube pan. Melt margarine; mix in brown sugar & nuts. Pour over top. Bake at 350 degrees for 30-35 minutes." },
+            { id: 81, title: "Waffles", category: "Breads, Dressing, Etc.", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 c. flour", "4 T. baking powder", "1/2 c. Wesson Oil", "2 eggs", "1 tsp. salt", "1 c. milk"], instructions: "Mix and prepare in a waffle iron." },
+
+            // CAKES, COOKIES, CANDIES
+            { id: 82, title: "A Man's Cake", category: "Cakes, Cookies, Candies", author: "Aunt Ethel via Betty Ann Ellis Huling", ingredients: ["1/2 c. Crisco", "2 eggs, separated", "2 tsp. baking powder", "1 c. cold, strong coffee", "1 tsp. vanilla", "1 c. sugar", "2 1/4 c. flour", "1/2 tsp. salt", "3/4 c. walnuts", "1 c. brown sugar (Icing)", "1/8 tsp. salt (Icing)", "2 egg whites (Icing)", "1/2 c. sugar (Icing)", "1/2 c. strong coffee (Icing)"], instructions: "Mix sugar, Crisco & eggs. Add dry ingredients and coffee. Add nuts and flavoring. Fold in whites of eggs. Bake in a tube pan. Ice: Mix brown sugar, sugar, and salt. Cook with coffee until it spins a thread. Mix with egg whites. Cook rest until soft ball." },
+            { id: 83, title: "Amaretto Cheesecake", category: "Cakes, Cookies, Candies", author: "Martha Caye Bogle", ingredients: ["1/3 c. ground almonds", "1 1/2 c. crushed chocolate wafer cookies", "2-3 T. melted butter", "1/4 c. Amaretto liqueur (crust)", "1 lb. ricotta cheese", "4 eggs", "1/3 c. Amaretto liqueur (filling)", "1 c. sugar", "1/2 tsp. orange rind", "8 oz. cream cheese", "1/4 tsp. salt"], instructions: "Combine crust ingredients. Press into 9 or 10-inch springform pan. Combine filling ingredients. Beat 5 mins. Pour into crust. Bake at 325 for 1 hour. Leave in oven 15 mins. Chill 8 hours." },
+            { id: 84, title: "Aunt Florence's 1, 2, 3, 4 Cake", category: "Cakes, Cookies, Candies", author: "Mary Ellis Womack", ingredients: ["1 c. milk", "1 c. butter", "2 c. sugar", "3 c. flour", "1 T. vanilla", "3 tsp. baking powder", "4 eggs", "1/4 tsp. salt"], instructions: "Cream butter and sugar. Separate eggs. Beat whites until stiff. Add yolks to butter/sugar. Alternately add dry and liquid ingredients. Fold in egg whites. Cook at 350 for 25-30 minutes." },
+            { id: 85, title: "Aunt Mattie's Pineapple Festival Cake", category: "Cakes, Cookies, Candies", author: "Mary Ellis Womack", ingredients: ["2 1/2 c. flour", "1 1/2 c. sugar", "3 1/2 tsp. baking powder", "3/4 tsp. salt", "2/3 c. shredded coconut", "3/4 c. shortening", "1 c. liquid (1/2 water)", "1 1/2 tsp. vanilla", "1/2 c. unbeaten egg whites (4)"], instructions: "Sift dry ingredients. Add shortening, liquid and flavoring. Beat 2 minutes." },
+            { id: 86, title: "Brown Sugar Pound Cake", category: "Cakes, Cookies, Candies", author: "Betty Ann Ellis Huling", ingredients: ["1 1/2 c. shortening", "1 lb. brown sugar", "1/2 c. granulated sugar", "5 eggs, separated", "3 c. flour", "1/2 tsp. baking powder", "1/2 tsp. salt", "1 c. milk", "1 c. chopped pecans", "1 tsp. vanilla"], instructions: "Cream shortening and sugars. Add egg yolks. Add dry ingredients alternately with milk. Stir in pecans and vanilla. Fold in beaten egg whites. Bake at 325 for 1 hr 30 mins." },
+            { id: 87, title: "Buttermilk Cake", category: "Cakes, Cookies, Candies", author: "Brenda Bogle", ingredients: ["1 c. buttermilk", "1 1/2 c. sugar", "1 tsp. vanilla", "2 tsp. almond flavoring", "1 c. shortening", "5 egg yolks", "3 c. flour", "1/4 tsp. soda", "1/4 tsp. salt", "5 egg whites"], instructions: "Cream shortening. Add yolks. Add sifted flour alternately with buttermilk. Beat in 5 unbeaten egg whites. Add flavorings. Bake 325 for 1 hr 15 mins." },
+            { id: 88, title: "Cookies", category: "Cakes, Cookies, Candies", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["2 boxes cake mix", "4 tsp. baking powder", "1 1/2 c. shortening", "2 eggs, well beaten", "6 c. sifted flour", "1/2 tsp. salt", "3 c. brown sugar", "2 tsp. vanilla"], instructions: "Sift flour, powder, salt. Cream shortening & sugar. Add eggs and vanilla. Add dry ingredients. Add coconut/nuts. Bake 375 for 10-12 mins." },
+            { id: 89, title: "Cool Whip Cookies", category: "Cakes, Cookies, Candies", author: "Betty Ann Ellis Huling", ingredients: ["1 pkg. (18 1/2 oz.) cake mix", "1 carton Cool Whip (8 oz.)", "1 egg, beaten"], instructions: "Beat cake mix, cool whip and egg. Form dough in balls, roll in sugar and place on greased cookie sheet. Bake at 350 for 7 or 8 minutes." },
+            { id: 90, title: "Date Nut Fingers", category: "Cakes, Cookies, Candies", author: "Betty Ann Ellis Huling", ingredients: ["1 c. chopped dates", "1 c. chopped pecans", "1 c. sugar", "1/4 tsp. vanilla", "1/4 tsp. almond flavoring", "1 egg, well beaten", "2 c. Rice Krispies", "1 stick margarine", "1 T. white Karo syrup"], instructions: "Combine all except flavorings & Krispies. Cook 10 mins stirring. Remove from heat; add Krispies and flavorings. Form rolls, dredge in confectioners sugar." },
+            { id: 91, title: "Divinity Candy", category: "Cakes, Cookies, Candies", author: "Betty Ann Ellis Huling", ingredients: ["2 3/4 c. sugar", "3/4 c. white corn syrup", "3/4 c. water", "2 egg whites", "1 tsp. vanilla", "3/4 c. chopped nuts"], instructions: "Mix sugar, syrup, water. Cook until medium ball. Pour 2/3 syrup over stiffly beaten egg whites. Cook other 1/3 to firm ball. Beat into first mixture. Add vanilla and nuts. Drop by spoonful." },
+            { id: 92, title: "Four Minute Fudge", category: "Cakes, Cookies, Candies", author: "Betty Ann Ellis Huling", ingredients: ["2 c. sugar", "1 tsp. cornstarch", "2 heaping T. Hershey's cocoa", "1/2 c. evaporated milk", "1/3 c. white corn syrup", "2 T. melted butter", "1 heaping cup nuts", "1 tsp. vanilla"], instructions: "Combine sugar, cornstarch, cocoa. Stir in milk, syrup, butter. Boil. Reduce heat and boil for 4 minutes. Add nuts and vanilla. Beat until thickens. Pour into pan." },
+            { id: 93, title: "French Cremes", category: "Cakes, Cookies, Candies", author: "Elizabeth Ellis Glowa", ingredients: ["1-12 oz. package Toll House drops", "2 T. butter", "1 can condensed milk", "1 cup crushed nuts (pecans)"], instructions: "Melt drops, butter, milk in double boiler. Add nuts. Let cool. Form into 1\" balls. Roll in coconut or chopped nuts." },
+            { id: 94, title: "Fruit Cake", category: "Cakes, Cookies, Candies", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 lb. candied cherries", "4 cans coconut", "3 T. flour", "1 lb. candied pineapple", "1 lb. pitted dates", "1 lb. pecans", "2 cans sweetened condensed milk"], instructions: "Chop fruit and nuts. Add coconut. Add flour. Add milk. Pack in tube pan lined with brown paper. Bake 1 1/2 hours at 300 degrees." },
+            { id: 95, title: "Fruit Cake Cookies", category: "Cakes, Cookies, Candies", author: "Betty Ann Ellis Huling", ingredients: ["1 3/4 c. sugar", "1 stick butter", "3 eggs", "3 c. flour", "1/2 tsp. soda", "1/2 c. cold water", "1/2 tsp. salt", "1 tsp. allspice", "1/2 tsp. lemon juice", "1 lb. dates", "1 lb. pineapple", "1 lb. cherries", "1 lb. pecans", "3 tsp. cinnamon", "1/2 tsp. vanilla", "1/2 c. flour (for fruit)"], instructions: "Cream sugar and butter. Add eggs. Add soda water alternately with flour. Measure spices into flour. Dredge fruit. Mix well. Drop on greased sheet. Bake at 275 for 15-20 mins." },
+            { id: 96, title: "Georgia Ann's Tea Cakes", category: "Cakes, Cookies, Candies", author: "Mary Ellis Womack", ingredients: ["3 eggs", "1 c. butter", "2 c. sugar", "2 tsp. vanilla", "2 tsp. baking powder", "All-purpose flour"], instructions: "Cream butter and sugar. Add eggs, vanilla, baking powder. Knead in sifted flour to make stiff dough. Roll and cut. Bake at 350 until light brown." },
+            { id: 97, title: "Gingerbread", category: "Cakes, Cookies, Candies", author: "Betty Ann Ellis Huling", ingredients: ["1/2 c. Crisco", "1/2 c. sugar", "1 1/2 tsp. soda", "1/2 tsp. cloves", "1 egg", "1 c. hot water", "1 tsp. cinnamon", "1 tsp. ginger", "1/2 tsp. salt", "2 1/2 c. flour", "1 c. pure molasses"], instructions: "Cream shortening, sugar, add egg. Sift dry ingredients. Mix molasses with hot water. Alternate dry/liquid. Bake at 350 for 45 minutes." },
+            { id: 98, title: "Gingersnaps", category: "Cakes, Cookies, Candies", author: "Betty Ann Ellis Huling", ingredients: ["3/4 c. shortening", "1 c. sugar", "1/4 c. molasses", "1 egg", "1/2 tsp. ginger", "2 c. flour", "2 tsp. soda", "1 tsp. cinnamon", "1/2 tsp. cloves", "1/2 tsp. salt"], instructions: "Cream shortening and sugar. Add molasses and egg. Add dry ingredients. Form 1-inch balls, roll in sugar. Bake at 350 for 8-10 minutes." },
+            { id: 99, title: "Himmelfarb Cake", category: "Cakes, Cookies, Candies", author: "Jan Bogle", ingredients: ["4 eggs", "2 c. sugar", "2 1/2 tsp. vanilla", "1 can sliced apples or pie cherries", "1/3 c. orange juice", "3 c. flour", "3 tsp. baking powder", "1 c. oil", "1/4 c. juice from fruit", "1/2 c. sugar and cinnamon", "12 oz. pkg. chocolate chips"], instructions: "Combine eggs, sugar, vanilla, juices. Add flour, baking powder, oil. Put 1/2 batter in pan, layer 1/2 apples, 1/2 chips, 1/2 cinnamon sugar. Repeat. Bake for 1 hour at 350." },
+            { id: 100, title: "Hummingbird Cake", category: "Cakes, Cookies, Candies", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["3 c. flour", "2 c. sugar", "1 tsp. salt", "1 tsp. soda", "1 tsp. cinnamon", "2 c. chopped bananas", "4 eggs", "1 1/2 c. salad oil", "1 1/2 tsp. vanilla", "1-8 oz can crushed pineapple", "1 c. nuts"], instructions: "Combine dry ingredients. Add eggs, oil. Stir in vanilla, pineapple, nuts & bananas. Bake at 350 for 25-30 minutes." },
+            { id: 101, title: "Jam Cake", category: "Cakes, Cookies, Candies", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 c. sugar", "1/2 c. butter", "3 eggs", "2 c. flour", "1 tsp. soda", "1/2 tsp. baking powder", "1/2 tsp. allspice", "2 tsp. cinnamon", "1/2 tsp. cloves", "9 T. sour milk", "1 c. jam", "1 tsp. vanilla"], instructions: "Cream butter, add sugar, eggs. Sift dry ingredients, alternate with milk. Add jam and vanilla. Bake 30 mins at 375." },
+            { id: 102, title: "Lyda Jane's Brownies", category: "Cakes, Cookies, Candies", author: "Unknown", ingredients: ["2 sq. chocolate", "1 stick oleo", "1 T. shortening", "2 c. white sugar", "1 c. flour", "Dash of salt", "4 eggs", "2 tsp. vanilla", "1 c. nuts"], instructions: "Melt chocolate, oleo, shortening. Add sugar. Cool. Add flour, salt, eggs (one at a time), vanilla, nuts. Bake 1 hour at 350." },
+            { id: 103, title: "Mamaw's Divinity", category: "Cakes, Cookies, Candies", author: "Sue Womack Henderson", ingredients: ["1 box light brown sugar", "2 egg whites", "Water", "Vanilla", "Nuts"], instructions: "Don't make on a rainy day. Cover sugar with water. Cook until it spins. Beat egg whites. Add sugar mixture slowly. Add vanilla. Drop onto wax paper." },
+            { id: 104, title: "Million Dollar Fudge", category: "Cakes, Cookies, Candies", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["4 1/2 c. white sugar", "2 sticks oleo", "1 1/2 tsp. vanilla", "1 large can evaporated milk", "1-8 oz. pkg. chocolate chips", "2 c. broken nuts"], instructions: "Bring sugar and milk to boil for 10 mins. Melt chips. Add oleo to milk mixture. Add nuts, vanilla. Beat quickly." },
+            { id: 105, title: "Molasses Cookies", category: "Cakes, Cookies, Candies", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 c. fat", "1 c. sugar", "1 tsp. soda", "2 tsp. cinnamon", "1/2 tsp. salt", "1/2 c. molasses", "2 eggs", "1 tsp. ginger", "1/2 c. sour milk", "2 1/2 c. flour"], instructions: "Mix in order given, drop by spoonfuls on baking sheet. Bake in moderate oven." },
+            { id: 106, title: "Our Best Cheesecake", category: "Cakes, Cookies, Candies", author: "Jan Bogle", ingredients: ["1 3/4 cups Nabisco Graham Cracker crumbs", "1 1/4 c. sugar", "2 tsp. vanilla", "3 eggs", "1 c. dairy sour cream", "1/3 cup margarine", "3- 8 oz. packages cream cheese"], instructions: "Combine crumbs, margarine, 1/4 cup sugar. Press in springform pan. Beat cream cheese, remaining sugar, vanilla. Beat in eggs. Blend in sour cream. Bake 350 for 60-70 mins." },
+            { id: 107, title: "Peanut Butter Fudge", category: "Cakes, Cookies, Candies", author: "Joy Ellis Buchanan", ingredients: ["2 c. sugar", "1/2 jar marshmallow creme", "1 tsp. vanilla", "2/3 c. milk", "1 c. peanut butter", "1-6 oz. pkg. semi-sweet chocolate chips"], instructions: "Boil sugar and milk to soft-ball stage. Add remaining ingredients. Pour into buttered pan." },
+            { id: 108, title: "Pineapple Upside Down Cake", category: "Cakes, Cookies, Candies", author: "Mary Ellis Womack", ingredients: ["4 T. butter", "6 slices pineapple", "1 c. brown sugar", "4 eggs", "1 cup sugar", "2 T. water", "1/2 tsp. vanilla", "1 cup flour", "1 tsp. baking powder", "1/2 tsp. salt"], instructions: "Melt butter in skillet, add sugar, pineapple. Beat eggs, sugar, water, vanilla. Stir in flour, powder, salt. Pour over pineapple. Bake at 350 for 40 mins." },
+            { id: 109, title: "Popcorn Balls", category: "Cakes, Cookies, Candies", author: "Mary Ellis Womack", ingredients: ["3 qts. popped popcorn", "12 tsp. salt", "1 T. butter", "1 c. molasses", "1/2 c. sugar"], instructions: "Melt butter. Add molasses, sugar. Cook until brittle. Stir in corn. Shape balls." },
+            { id: 110, title: "Seafoam Candy", category: "Cakes, Cookies, Candies", author: "Mamaw's via Betty Jane Bogle Perlack", ingredients: ["1 c. sugar", "1/2 c. light corn syrup", "Pinch salt", "1 tsp. vanilla", "1 c. brown sugar", "1/2 c. water", "2 egg whites"], instructions: "Cook sugars, syrup, water, salt to very firm ball. Beat egg whites. Pour syrup over egg whites beating constantly. Add vanilla/nuts." },
+            { id: 111, title: "Snickerdoodles", category: "Cakes, Cookies, Candies", author: "Margaret Huling Bonz", ingredients: ["1 c. margarine", "2 eggs", "2 3/4 c. sifted flour", "1 tsp. baking soda", "1/2 c. sugar", "2 tsp. cream of tartar", "1/2 tsp. salt"], instructions: "Cream margarine, eggs, sugar. Add dry ingredients. Shape balls, roll in cinnamon/sugar. Bake 375 for 8-10 mins." },
+            { id: 112, title: "Strawberry Angel Food Cream Cake", category: "Cakes, Cookies, Candies", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 angel food cake", "1 pkg. strawberry jello", "1-10 oz. frozen pkg. berries", "1 c. boiling water", "4 T. sugar", "1/2 c. whipping cream"], instructions: "Make jello using boiling water and 2 T. sugar. Add berry juice. Cool, whip. Whip cream with 2 T. sugar. Fold together. Cover cake." },
+            { id: 113, title: "Strawberry or Raspberry Cake", category: "Cakes, Cookies, Candies", author: "Sue Womack Henderson", ingredients: ["1 pkg. white cake mix", "1/2 c. water", "1-10 oz. pkg. defrosted berries", "1 pkg. jello", "3 eggs", "1/2 c. salad oil"], instructions: "Blend mix, gelatin, oil, water. Beat 2 mins. Add eggs, beat 5 mins. Fold in berries. Bake 350 for 40 mins." },
+            { id: 114, title: "Toll House Cookies", category: "Cakes, Cookies, Candies", author: "Sue Womack Henderson", ingredients: ["1/2 c. oleo", "1/2 c. shortening", "3/4 c. brown sugar", "3/4 c. sugar", "2 eggs", "1 tsp. soda", "1 tsp. hot water", "2 1/4 c. flour", "1 c. nuts", "1 tsp. vanilla", "1 tsp. salt", "1 large bag chocolate chips"], instructions: "Mix fats and sugars, eggs. Dissolve soda in hot water. Add flour, chips, vanilla, salt. Bake at 325 for 10-12 mins." },
+            { id: 115, title: "Walnut Cake", category: "Cakes, Cookies, Candies", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["3 sticks oleo", "1 box powdered sugar", "6 eggs", "1 box of flour measured in sugar box", "Salt", "Vanilla", "3/4 c. black walnuts"], instructions: "Bake at 350 degrees for 1 hour and 15 minutes." },
+            { id: 116, title: "World War II Sugarless Cake", category: "Cakes, Cookies, Candies", author: "Mary Ellis Womack", ingredients: ["1 c. white syrup", "1/2 c. lard", "4 T. cocoa", "1 egg", "1 tsp. soda", "1/4 c. hot water", "1/2 c. milk", "2 1/2 c. sifted cake flour", "1 tsp. vanilla"], instructions: "Mix syrup, lard, cocoa. Add egg. Dissolve soda in hot water. Mix with milk. Alternate liquid and flour. Add vanilla. Bake at 350." },
+
+            // PIES, PUDDINGS, DESSERTS
+            { id: 117, title: "Apple Dumplings", category: "Pies, Puddings, Desserts", author: "Aunt Ethel's via Betty Ann Ellis Huling", ingredients: ["6 medium apples (peeled & cored)", "1/2 tsp. nutmeg", "1/2 c. granulated sugar", "1/3 c. raisins", "Pastry", "Crisco"], instructions: "Roll pastry. Brush with Crisco. Place apple on each square. Fill wells with raisins and sugar mixture. Enclose and bake for 25 minutes." },
+            { id: 118, title: "Apple Butter Pumpkin Pie", category: "Pies, Puddings, Desserts", author: "Lynne Huling", ingredients: ["1 c. canned pumpkin", "1/2 tsp. salt", "3 eggs", "1/3 c. milk", "1 c. apple butter", "3/4 c. brown sugar", "1/2 tsp. cinnamon", "1-6 oz. can evaporated milk", "1 9-inch pastry shell"], instructions: "Thoroughly combine pumpkin, apple butter, brown sugar, salt and cinnamon. Blend in eggs, evaporated milk and milk. Turn into unbaked pastry shell. Bake in 400 degree oven for 45 to 50 minutes." },
+            { id: 119, title: "Baked Custard", category: "Pies, Puddings, Desserts", author: "Mary Ellis Womack", ingredients: ["1 qt. milk", "1/2 c. sugar", "1 tsp. vanilla", "6 eggs", "1/8 tsp. salt", "1/8 tsp. nutmeg"], instructions: "Beat eggs slightly, add other ingredients. Pour into custard cups. Bake in pan of water at 350 degrees." },
+            { id: 120, title: "Boiled Custard - 1/2 Gallon", category: "Pies, Puddings, Desserts", author: "Betty Ann Ellis Huling", ingredients: ["1/2 gal. milk", "2 tsp. vanilla", "1/4 tsp. salt", "1 1/2 c. sugar", "8 eggs"], instructions: "Scald milk. Beat eggs lightly, add sugar, salt. Pour scalded milk slowly over egg mixture. Cook at medium heat until coats spoon. Add vanilla." },
+            { id: 121, title: "Cherry Delight", category: "Pies, Puddings, Desserts", author: "Mary Anna Bogle", ingredients: ["1 pkg. Dream Whip", "2 T. sweet milk", "1 can cherry pie filling", "8 oz. cream cheese", "1 c. confectioner's sugar"], instructions: "Mix Dream Whip. Mix cream cheese, milk, sugar and add to Dream Whip. Spread over graham cracker crust. Chill. Top with cherry pie filling." },
+            { id: 122, title: "Chocolate Bread Pudding", category: "Pies, Puddings, Desserts", author: "Scott Ellis Womack", ingredients: ["2 sq. unsweetened chocolate", "2 1/2 c. milk", "1/4 tsp. salt", "1/2 cup sugar", "2 eggs", "1 1/2 tsp. vanilla", "6 slices of stale bread"], instructions: "Melt chocolate in milk. Combine salt, sugar, eggs to chocolate mixture. Add vanilla and bread. Let stand 15 mins. Bake 40 mins at 375 in water bath." },
+            { id: 123, title: "Chocolate Pecan Pie", category: "Pies, Puddings, Desserts", author: "Sue Womack Henderson", ingredients: ["1 unbaked 9-inch pie shell", "1/2 c. flour", "1 tsp. vanilla", "6 oz. semi-sweet chocolate chips", "2 eggs, beaten", "1/2 c. butter", "1 c. chopped pecans"], instructions: "Blend flour, butter, vanilla. Stir in pecans and chips. Pour into pie shell. Bake at 325 for 50 minutes." },
+            { id: 124, title: "Coconut Pie (With Orange Juice)", category: "Pies, Puddings, Desserts", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["3 eggs, well beaten", "1/4 c. orange juice", "1 c. coconut", "1 1/2 c. sugar", "1/2 stick oleo, melted"], instructions: "Blend all ingredients together. Pour into pastry lined pan. Bake at 400 degrees for 10 minutes, then 325 degrees." },
+            { id: 125, title: "Coconut Pineapple Pie", category: "Pies, Puddings, Desserts", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["4 eggs", "2 c. sugar", "1 T. corn meal", "1 small can crushed pineapple", "1 can coconut", "1/2 stick oleo"], instructions: "Combine and mix. Pour into unbaked shell. Bake 30-40 minutes at 300." },
+            { id: 126, title: "Date Pudding", category: "Pies, Puddings, Desserts", author: "Betty Ann Ellis Huling", ingredients: ["1 c. dates", "1 c. nuts", "2 eggs, separated", "2 T. cream", "1 T. flour", "1 c. sugar", "1/2 tsp. vanilla", "1/2 tsp. almond extract"], instructions: "Mix dates, nuts, flour, sugar. Add cream and egg yolks. Fold in stiffly beaten egg whites. Bake 40 mins at 350." },
+            { id: 127, title: "Egg Pastry", category: "Pies, Puddings, Desserts", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["3 c. sifted flour", "1 c. shortening", "1 tsp. vinegar", "1 1/2 tsp. salt", "1 egg, beaten", "1/2 c. ice water"], instructions: "Sift flour, salt. Cut in shortening. Combine egg, vinegar, water. Add to dry mix." },
+            { id: 128, title: "Filled Date Cookies", category: "Pies, Puddings, Desserts", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["2 c. brown sugar", "1 tsp. cinnamon", "1 tsp. soda", "Flour", "3 eggs", "1 c. melted oleo", "1 pinch salt", "1 lb. dates (filling)", "1/2 c. nuts (filling)", "1 c. brown sugar (filling)", "1 c. water (filling)"], instructions: "Make dough. Roll and cut. Place filling on cookie, top with another. Bake at 350 for 10 mins." },
+            { id: 129, title: "Homemade Ice Cream", category: "Pies, Puddings, Desserts", author: "Martha Caye Bogle", ingredients: ["4 eggs", "1 c. sugar", "2 T. vanilla", "2 cans Eagle Brand milk", "1/4 tsp. salt", "1/2 pint whipping cream", "Dairy milk (1 1/2 qts.)", "Fresh fruit"], instructions: "Combine eggs, cream, sugar, salt, vanilla. Mix. Pour into freezer can. Add condensed milk. Add fruit. Add dairy milk. Freeze." },
+            { id: 130, title: "Martha Jane's Holiday Boiled Custard", category: "Pies, Puddings, Desserts", author: "Martha Jane Ellis Bogle", ingredients: ["1 gallon milk", "12 eggs", "2 cups sugar", "3 tablespoons flour", "1 teaspoon salt", "2 tablespoons vanilla"], instructions: "Scald milk. Beat eggs, sugar, flour, salt. Add scalded milk slowly. Cook over boiling water until coats spoon. Stir in vanilla." },
+            { id: 131, title: "Mamaw's Blackberry Cobbler", category: "Pies, Puddings, Desserts", author: "Scott Ellis Womack", ingredients: ["1 pint blackberries", "1/4 c. butter", "1 c. sugar", "Biscuit dough"], instructions: "Mix berries, sugar, butter. Place in pan. Cover with biscuit dough crust. Bake at 500 for 15-20 mins." },
+            { id: 132, title: "Uncooked Fondant", category: "Pies, Puddings, Desserts", author: "Aunt Ethel via Betty Ann Ellis Huling", ingredients: ["1 1/4 c. confectioners sugar", "1/4 c. Eagle Brand condensed milk", "Flavoring"], instructions: "Mix with fork and add flavoring." },
+
+            // BEVERAGES
+            { id: 133, title: "Grace Tea", category: "Beverages", author: "Betty Ann Ellis Huling", ingredients: ["1 quart water", "6 tea bags", "2 cups water", "2 cups sugar", "1/4 c. lemon juice", "1 cup white grape juice"], instructions: "Boil 1 qt water, add tea bags. Boil 2 cups water/sugar for 5 mins. Cool. Add lemon juice, grape juice. Pour in gallon container, fill with water." },
+            { id: 134, title: "Racy Red Punch", category: "Beverages", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1-46 oz. pineapple-grapefruit drink", "1/3 c. sugar", "1/4 c. red hot cinnamon candies", "1 qt. gingerale"], instructions: "Heat 1 cup juice. Add candies and sugar. Stir until dissolved. Combine with rest. Chill. Add gingerale before serving." },
+            { id: 135, title: "Spiced Tea", category: "Beverages", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 gal. water", "3 c. sugar", "3 tsp. whole cloves", "3 sticks cinnamon", "9 tsp. tea", "1 1/2 c. orange juice", "Juice of 3 lemons"], instructions: "Boil water with cinnamon, cloves, sugar. Add tea. Steep. Strain, add juices." },
+            { id: 136, title: "Russian Tea", category: "Beverages", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 gal. water", "1 lb. sugar", "1 1/2 stick cinnamon", "2/3 c. loose tea", "1 tsp. whole cloves", "6 lemons", "5 oranges"], instructions: "Boil water. Add spices in bag. Boil 10 mins. Add tea bag, steep. Remove bags. Add juices." },
+
+            // MISCELLANEOUS GOOD STUFF
+            { id: 137, title: "Aunt Bess's Candied Dills", category: "Miscellaneous Good Stuff", author: "Mary Ellis Womack", ingredients: ["1 qt. dill pickles", "2 1/2 c. sugar, plus 1/4 c. sugar", "1/2 c. tarragon vinegar", "2 T. mixed pickling spices"], instructions: "Drain, slice pickles. Combine pickles, vinegar, sugar. Tie spices in cloth, add. Stand at room temp 4 hours. Return half pickles to jar, add spice bag, rest of pickles, syrup. Refrigerate 4 days." },
+            { id: 138, title: "Aunt Ethel's Pear Butter", category: "Miscellaneous Good Stuff", author: "Betty Ann Ellis Huling", ingredients: ["Pears", "1/2 cup sugar (per cup of pulp)", "Spices (optional)"], instructions: "Wash pears. Do not peel. Slice and cook until very soft. Press through colander. Add sugar to pulp. Cook to paste, pour into hot jars, seal." },
+            { id: 139, title: "Aunt Ethel's Tomato Preserves", category: "Miscellaneous Good Stuff", author: "Betty Ann Ellis Huling", ingredients: ["2 qts. peeled, ripe tomatoes", "1 tsp. whole cloves", "1 stick cinnamon", "1/2 c. vinegar", "3 1/2 c. water", "3 c. sugar", "1 tsp. chopped orange peel"], instructions: "Combine vinegar and 1/2 c water. Pour over tomatoes. Cover/weigh down overnight. Drain/rinse. Boil sugar, 3 c water, spices, peel for 5 mins. Add tomatoes. Cook slowly till clear. Seal in jars." },
+            { id: 140, title: "Curried Fruit", category: "Miscellaneous Good Stuff", author: "Betty Ellis", ingredients: ["1 can sliced peaches", "1 can sliced pineapple", "1 can sliced pears", "1 can Queen Anne cherries", "1/2 c. butter, melted", "1/2 c. brown sugar", "1 T. curry powder"], instructions: "Arrange fruit in baking dish. Mix butter, sugar, curry powder and pour over fruit. Bake at 325 for 45 minutes." },
+            { id: 141, title: "Freezer Pickles", category: "Miscellaneous Good Stuff", author: "Betty Ann Ellis Huling", ingredients: ["7 large cucumbers, sliced thin", "1 sweet pepper, chopped", "1 tsp. mustard seed", "2 c. sugar", "2 med. onions, sliced thin", "1 tsp. celery seed", "1 T. salt", "1 c. white vinegar"], instructions: "Mix sugar, vinegar, heat to dissolve, cool. Mix remaining ingredients. Let stand 3 hours. Put in containers and freeze." },
+            { id: 142, title: "\"Frozed\" Cranberry Sauce", category: "Miscellaneous Good Stuff", author: "Mamaw via Betty Jane Bogle Perlack", ingredients: ["1 can cranberry sauce", "1/2 pt. whipped cream", "1-8 oz. cream cheese", "3 T. lemon juice", "1/2 c. confectioners sugar", "1/2 c. nuts"], instructions: "Blend sauce, lemon juice. Pour into paper cups. Blend sugar, cheese, nuts, whipped cream. Spread over cranberry mixture. Freeze." },
+            { id: 143, title: "Mamaw's Pickles", category: "Miscellaneous Good Stuff", author: "Margaret Huling Bonz", ingredients: ["1 qt. apples, chopped", "1 qt. onions, chopped", "1 qt. green tomatoes, chopped", "1 qt. sugar", "1 c. water", "3 c. vinegar", "2 T. salt", "2 T. prepared mustard"], instructions: "Combine all and cook 20 minutes." }
+        ];
+
+        // --- DOM Logic --- 
+        const recipeList = document.getElementById('recipeList');
+        const recipeDetail = document.getElementById('recipeDetail');
+        const searchInput = document.getElementById('searchInput');
+        const categorySelect = document.getElementById('categorySelect');
+        const mainContainer = document.querySelector('main');
+
+        function renderList(recipesToRender) {
+            recipeList.innerHTML = '';
+            
+            if(recipesToRender.length === 0) {
+                recipeList.innerHTML = '<div class="empty-state">No recipes found matching your criteria.</div>';
+                return;
+            }
+
+            recipesToRender.forEach(recipe => {
+                const item = document.createElement('div');
+                item.className = 'recipe-item';
+                item.onclick = () => showRecipe(recipe.id, item);
+                
+                item.innerHTML = `
+                    <div class="category">${recipe.category}</div>
+                    <h3>${recipe.title}</h3>
+                    <div class="author">By ${recipe.author}</div>
+                `;
+                
+                recipeList.appendChild(item);
+            });
+        }
+
+        function showRecipe(id, itemElement = null) {
+            document.querySelectorAll('.recipe-item').forEach(c => c.classList.remove('active'));
+            if(itemElement) itemElement.classList.add('active');
+
+            const recipe = recipes.find(r => r.id === id);
+            if(!recipe) return;
+
+            const ingredientsHTML = recipe.ingredients.map(ing => `<li>${ing}</li>`).join('');
+
+            recipeDetail.innerHTML = `
+                <button class="back-button" onclick="goBack()">← Back to Recipes</button>
+                <div class="recipe-card-inner">
+                    <h2>${recipe.title}</h2>
+                    <div class="meta">
+                        Contributed by ${recipe.author}
+                    </div>
+                    
+                    <div class="section-title">Ingredients</div>
+                    <ul class="ingredients-list">
+                        ${ingredientsHTML}
+                    </ul>
+                    
+                    <div class="section-title">Preparation</div>
+                    <div class="instructions">${recipe.instructions}</div>
+                </div>
+            `;
+            
+            // Toggle view for mobile
+            mainContainer.classList.add('show-detail');
+            recipeDetail.scrollTop = 0; // reset scroll
+        }
+
+        function goBack() {
+            mainContainer.classList.remove('show-detail');
+        }
+
+        function filterRecipes() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedCategory = categorySelect.value;
+
+            const filtered = recipes.filter(recipe => {
+                const matchesSearch = recipe.title.toLowerCase().includes(searchTerm) || 
+                                      recipe.ingredients.some(ing => ing.toLowerCase().includes(searchTerm));
+                const matchesCategory = selectedCategory === "All" || recipe.category === selectedCategory;
+                
+                return matchesSearch && matchesCategory;
+            });
+
+            renderList(filtered);
+            
+            // Automatically go back to list view on mobile if searching/filtering
+            goBack();
+        }
+
+        searchInput.addEventListener('input', filterRecipes);
+        categorySelect.addEventListener('change', filterRecipes);
+
+        renderList(recipes);
+        
+        // Show first recipe by default on large screens only
+        if(window.innerWidth >= 900 && recipes.length > 0) {
+            showRecipe(recipes[0].id, recipeList.firstChild);
+        }
+    </script>
+</body>
+</html>
